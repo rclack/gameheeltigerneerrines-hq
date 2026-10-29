@@ -84,10 +84,11 @@ test("trusted schedulers reconcile independently without provider calls or gamep
 });
 
 test("read contract is authenticated, membership scoped, paginated, and no-store", () => {
-  assert.match(readRoute, /supabase\.auth\.getUser\(\)/);
+  assert.match(readRoute, /authenticateRequest\(request\)/);
   assert.match(readRoute, /from\("league_members"\)/);
   assert.match(readRoute, /Cache-Control": "private, no-store"/);
   assert.match(service, /from\("league_chaos_transitions"\)/);
   assert.match(service, /\.eq\("league_id", leagueId\)/);
-  assert.match(service, /nextCursor/);
+  assert.match(service, /encodeChaosCursor/);
+  assert.match(service, /id\.lt/);
 });

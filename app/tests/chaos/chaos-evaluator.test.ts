@@ -279,7 +279,7 @@ test("evaluator is linear, read-only, provider-free, and exposes no contact or c
   const route = readFileSync(new URL("../../src/app/api/leagues/[leagueId]/live-projection/route.ts", import.meta.url), "utf8");
   assert.doesNotMatch(evaluator, /fetch\(|supabase|CFBD|email|device|credential|\.insert\(|\.delete\(|\.upsert\(/i);
   assert.doesNotMatch(service, /fetchCfbd|CFBD_API_KEY|service.role|SUPABASE_SERVICE|\.(?:insert|update|delete|upsert)\(/i);
-  assert.match(route, /auth\.getUser\(\)/);
+  assert.match(route, /authenticateRequest\(request\)/);
   assert.match(route, /from\("league_members"\)/);
   assert.doesNotMatch(`${evaluator}\n${service}\n${route}`, /process_cfb_game_scoring|sunday_recap_deliveries|weekly_captain_changes/i);
   assert.ok(result.candidates.every((event: ChaosCandidate) => !("email" in event) && !("device" in event)));

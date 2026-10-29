@@ -163,7 +163,7 @@ test("maintainability guardrail binds the evaluator set to the official scorer a
 test("authenticated route is one-league, no-store, RLS-only, and contains no mutation/provider paths", () => {
   const route = readFileSync(new URL("../../src/app/api/leagues/[leagueId]/live-projection/route.ts", import.meta.url), "utf8");
   const service = readFileSync(new URL("../../src/services/liveProjectionService.ts", import.meta.url), "utf8");
-  assert.match(route, /auth\.getUser\(\)/);
+  assert.match(route, /authenticateRequest\(request\)/);
   assert.match(route, /from\("league_members"\)/);
   assert.match(route, /private, no-store/);
   assert.match(route, /status: 401/);

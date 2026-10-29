@@ -2,6 +2,7 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import { encodeChaosCursor, type ChaosTransitionCursor } from "@/lib/chaos/cursor";
 import { buildChaosObservation } from "@/lib/chaos/persistence";
 import type { ChaosFeedItem, ChaosFeedResponse, FeedLifecycle, FeedSeverity } from "@/lib/chaos/presentation";
 import { getLiveProjection } from "@/services/liveProjectionService";
@@ -66,11 +67,13 @@ export async function reconcileEnabledChaosLeagues(
   return outcomes;
 }
 
-export async function getLeagueChaosHistory(supabase: SupabaseClient<Database>, leagueId: string, cursor?: string, limit = 50) {
+export async function getLeagueChaosHistory(supabase: SupabaseClient<Database>, leagueId: string, cursor?: ChaosTransitionCursor, limit = 50) {
   const bounded = Math.max(1, Math.min(limit, 100));
   let query = supabase.from("league_chaos_transitions").select("*").eq("league_id", leagueId)
     .order("observed_at", { ascending: false }).order("id", { ascending: false }).limit(bounded + 1);
-  if (cursor) query = query.lt("observed_at", cursor);
+  if (cursor) {
+    query = query.or(`observed_at.lt.${cursor.observedAt},and(observed_at.eq.${cursor.observedAt},id.lt.${cursor.id})`);
+  }
   const [transitions, active] = await Promise.all([
     query,
     supabase.from("league_chaos_events").select("*").eq("league_id", leagueId).in("lifecycle_state", ["active", "suspended"])
@@ -115,6 +118,7 @@ export async function getLeagueChaosHistory(supabase: SupabaseClient<Database>, 
     teamName: row.team_id ? teamById.get(row.team_id) ?? null : null,
     facts: row.facts, reasonCodes: row.reason_codes,
   }));
+  const last = transitionRows.at(-1);
   return { active: activeItems, transitions: transitionItems,
-    nextCursor: transitions.data.length > bounded ? transitions.data[bounded - 1]?.observed_at ?? null : null } satisfies ChaosFeedResponse;
+    nextCursor: transitions.data.length > bounded && last ? encodeChaosCursor({ observedAt: last.observed_at, id: last.id }) : null } satisfies ChaosFeedResponse;
 }
