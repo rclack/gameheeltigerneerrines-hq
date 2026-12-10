@@ -420,6 +420,10 @@ export type Database = {
       touch_duplicate_chaos_observation: { Args: { target_league_id: string; target_observation_key: string; target_observed_at: string }; Returns: undefined };
       record_league_chaos_reconciliation_failure: { Args: { target_league_id: string; target_trigger: string; target_error_category: string }; Returns: string | null };
       cleanup_league_chaos_history: { Args: { target_now?: string }; Returns: number };
+      post_approved_season_award_batch: {
+        Args: { target_batch_key: string; target_manifest_hash: string };
+        Returns: Json;
+      };
     };
     Enums: {
       league_member_role: "commissioner" | "owner";
