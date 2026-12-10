@@ -6,7 +6,7 @@ import { join, resolve } from "node:path";
 const postgresBin = process.env.POSTGRES_BIN ?? "/opt/homebrew/opt/postgresql@17/bin";
 const root = resolve(import.meta.dirname, "..");
 const setup = join(root, "tests/sql/season-award-concurrency-setup.sql");
-const migration = join(root, "supabase/migrations/20261210171912_season_award_batch_posting_safety.sql");
+const migration = join(root, "supabase/migrations/20261210173908_season_award_batch_posting_safety.sql");
 const stage = join(root, "tests/sql/season-award-concurrency-stage.sql");
 const cluster = await mkdtemp(join(tmpdir(), "season-award-postgres-"));
 const socket = join(cluster, "socket");

@@ -4,7 +4,7 @@ import test from "node:test";
 import { PGlite } from "@electric-sql/pglite";
 
 const migration = readFileSync(
-  new URL("../../supabase/migrations/20261210171912_season_award_batch_posting_safety.sql", import.meta.url),
+  new URL("../../supabase/migrations/20261210173908_season_award_batch_posting_safety.sql", import.meta.url),
   "utf8",
 );
 const stagingSql = readFileSync(
