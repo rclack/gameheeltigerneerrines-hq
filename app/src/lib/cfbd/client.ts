@@ -2,6 +2,7 @@ import "server-only";
 
 import { parseCfbdGames, parseCfbdRankings, parseCfbdTeams } from "./normalization";
 import { classifyCfbdHttpStatus } from "./http";
+import { CFBD_GAME_TEAM_STATS_ENDPOINT, parseCfbdGameTeamStatistics } from "../season-statistics/cfbd.ts";
 
 const CFBD_BASE_URL = "https://api.collegefootballdata.com";
 
@@ -120,6 +121,22 @@ export async function fetchCfbdFbsTeams(season: string, fetcher: typeof fetch = 
 
 export async function fetchCfbdGames(season: string, fetcher: typeof fetch = fetch) {
   return parseCfbdGames(await request("/games", { year: season, classification: "fbs" }, fetcher));
+}
+
+export async function fetchCfbdGameTeamStatisticsWeek(
+  season: string,
+  providerWeek: number,
+  fetcher: typeof fetch = fetch,
+) {
+  if (!Number.isInteger(providerWeek) || providerWeek < 1) {
+    throw new CfbdError("invalid_response", "CFBD game-team statistics require a positive provider week.");
+  }
+  return parseCfbdGameTeamStatistics(await request(CFBD_GAME_TEAM_STATS_ENDPOINT, {
+    year: season,
+    week: String(providerWeek),
+    seasonType: "regular",
+    classification: "fbs",
+  }, fetcher));
 }
 
 export const CFBD_RANKINGS_ENDPOINT = "/rankings";
